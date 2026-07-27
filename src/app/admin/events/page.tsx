@@ -48,7 +48,6 @@ export default function EventModerationPage() {
 
   // Search, Filters, Sorting, and Pagination States
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedOrganizer, setSelectedOrganizer] = useState("");
   const [startDate, setStartDate] = useState("");
   const [sortBy, setSortBy] = useState("date-asc");
   const [pageSize, setPageSize] = useState(20);
@@ -79,12 +78,7 @@ export default function EventModerationPage() {
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, selectedOrganizer, startDate, sortBy, pageSize]);
-
-  // Extract unique organizers for filter dropdown
-  const uniqueOrganizers = Array.from(
-    new Set(events.map((e) => e.organizer?.name).filter(Boolean))
-  );
+  }, [searchQuery, startDate, sortBy, pageSize]);
 
   // Force delete event moderation action
   const handleForceDelete = async (eventId: number, eventName: string) => {
@@ -137,10 +131,6 @@ export default function EventModerationPage() {
       const matchLoc = e.location?.toLowerCase().includes(q);
       const matchHost = e.organizer?.name?.toLowerCase().includes(q);
       if (!matchName && !matchLoc && !matchHost) return false;
-    }
-
-    if (selectedOrganizer && selectedOrganizer !== "ALL_ORGANIZERS") {
-      if (e.organizer?.name !== selectedOrganizer) return false;
     }
 
     if (startDate) {
@@ -241,7 +231,7 @@ export default function EventModerationPage() {
       </div>
 
       {/* Advanced Filter Bar */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 bg-card border border-border p-4 rounded-xl text-xs select-none">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 bg-card border border-border p-4 rounded-xl text-xs select-none">
         {/* Search */}
         <div className="space-y-1.5 lg:col-span-2">
           <Label className="text-[10px] uppercase font-bold tracking-wider text-foreground/50">Search Details</Label>
@@ -255,24 +245,6 @@ export default function EventModerationPage() {
               className="h-8.5 pl-8 text-xs bg-transparent border-border rounded-md shadow-none focus-visible:ring-1 focus-visible:ring-ring text-card-foreground w-full"
             />
           </div>
-        </div>
-
-        {/* Organizer Filter */}
-        <div className="space-y-1.5">
-          <Label className="text-[10px] uppercase font-bold tracking-wider text-foreground/50">Organizer</Label>
-          <Select value={selectedOrganizer} onValueChange={setSelectedOrganizer}>
-            <SelectTrigger className="h-8.5 bg-transparent border-border text-card-foreground text-xs">
-              <SelectValue placeholder="All Organizers" />
-            </SelectTrigger>
-            <SelectContent className="bg-card border-border text-card-foreground text-xs">
-              <SelectItem value="ALL_ORGANIZERS">All Organizers</SelectItem>
-              {uniqueOrganizers.map((org) => (
-                <SelectItem key={org} value={org}>
-                  {org}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </div>
 
         {/* Date Filter */}
