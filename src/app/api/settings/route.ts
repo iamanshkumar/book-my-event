@@ -32,6 +32,11 @@ export async function GET(){
             captchaSiteKeyForgotPassword,
             signupTermsEnabled : terms.signupTermsEnabled,
             signupTermsContent : terms.signupTermsContent
+        }, {
+            status: 200,
+            headers: {
+                "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate"
+            }
         });
     }catch(err : any){
         return NextResponse.json({

@@ -40,7 +40,7 @@ export default function OrganizerLayoutClient({ children }: { children: React.Re
     }
     async function loadSettings() {
       try {
-        const res = await fetch("/api/settings");
+        const res = await fetch("/api/settings", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data.websiteTitle) setWebsiteTitle(data.websiteTitle);
@@ -75,11 +75,6 @@ export default function OrganizerLayoutClient({ children }: { children: React.Re
 
   return (
     <div className="h-screen w-full flex flex-col bg-background text-foreground transition-colors duration-200 overflow-hidden">
-      {isDemoMode && (
-        <div className="w-full bg-destructive/10 text-destructive text-xs font-semibold py-2.5 px-4 text-center border-b border-destructive/15 select-none shrink-0 animate-fade-in">
-          This is a demo store. No orders will be Honoured.
-        </div>
-      )}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
         {/* Sidebar Navigation */}
         <aside className="w-72 border-r border-border bg-card hidden md:flex flex-col justify-between p-5 select-none shrink-0 h-full">

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { jwtVerify } from 'jose';
 import { isAdmin, isOrganizer, isAttendee } from './backend/lib/role';
+import { getMaintenanceSettings } from './backend/lib/settings';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password'];
 
@@ -44,45 +45,43 @@ export async function proxy(request: NextRequest) {
   const isAdminPath = pathname.startsWith('/admin') || pathname.startsWith('/api/admin');
   const isStatusApi = pathname === '/api/maintenance/status';
   const isMaintenancePage = pathname === '/maintenance';
+  const isAuthPath = pathname.startsWith('/login') || pathname.startsWith('/api/auth/login');
 
-  if (!isAdminPath && !isStatusApi && !isMaintenancePage && !isUserAdmin) {
+  if (!isAdminPath && !isStatusApi && !isMaintenancePage && !isAuthPath && !isUserAdmin) {
     try {
-      const baseUrl = request.nextUrl.origin;
-      const maintenanceRes = await fetch(`${baseUrl}/api/maintenance/status?t=${Date.now()}`, { cache: 'no-store' });
-      if (maintenanceRes.ok) {
-        const maint = await maintenanceRes.json();
-        if (maint.maintenanceModeEnabled === "1") {
-          let clientIp = (request as any).ip || request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
-          if (clientIp.includes(',')) {
-            clientIp = clientIp.split(',')[0].trim();
-          }
-          clientIp = clientIp.trim();
-          if (clientIp.startsWith('::ffff:')) {
-            clientIp = clientIp.substring(7);
-          }
+      const maint = await getMaintenanceSettings();
+      if (maint.maintenanceModeEnabled === "1") {
+        let clientIp = (request as any).ip || request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '';
+        if (clientIp.includes(',')) {
+          clientIp = clientIp.split(',')[0].trim();
+        }
+        clientIp = clientIp.trim();
+        if (clientIp.startsWith('::ffff:')) {
+          clientIp = clientIp.substring(7);
+        }
+        if (clientIp === '::1' || clientIp === 'localhost') {
+          clientIp = '127.0.0.1';
+        }
 
-          const allowedIps = (maint.maintenanceAllowedIps || "")
-            .split(',')
-            .map((ip: string) => ip.trim())
-            .filter(Boolean);
+        const allowedIps = (maint.maintenanceAllowedIps || "")
+          .split(',')
+          .map((ip: string) => ip.trim())
+          .filter(Boolean);
 
-          const isIpAllowed = allowedIps.includes(clientIp);
+        const isIpAllowed = allowedIps.includes(clientIp);
 
-          if (!isIpAllowed) {
-            if (pathname.startsWith('/api/')) {
-              return NextResponse.json(
-                { error: "Service Temporarily Unavailable. The website is currently undergoing scheduled maintenance." },
-                { status: 503 }
-              );
-            } else {
-              return NextResponse.rewrite(new URL('/maintenance', request.url), {
-                status: 503,
-                headers: {
-                  'Content-Type': 'text/html; charset=utf-8',
-                  'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate'
-                }
-              });
-            }
+        if (!isIpAllowed) {
+          if (pathname.startsWith('/api/')) {
+            return NextResponse.json(
+              { error: "Service Temporarily Unavailable. The website is currently undergoing scheduled maintenance." },
+              { status: 503 }
+            );
+          } else {
+            return NextResponse.rewrite(new URL('/maintenance', request.url), {
+              headers: {
+                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate'
+              }
+            });
           }
         }
       }
