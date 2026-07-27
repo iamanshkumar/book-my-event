@@ -15,12 +15,12 @@ The application features a granular role-based access control system supporting 
 - Horizontal Category Filter Pills Bar on the homepage with matching Lucide icons to browse events by Tech, Music, Sports, Movies, Comedy, Business, Arts, or Food & Drink categories.
 - Premium active teaser media player on checkout screens supporting multiple switching video trailers (YouTube, Instagram Reels, Vimeo, and raw HTML5 video files) with selector tabs.
 - Search-engine-optimized dynamic metadata layout for Event Details page and static layouts for login, register, and dashboard portals.
-- **Terms & Conditions Section:** Displays a custom terms & conditions layout block on the public event details screen when configured by the organizer.
+- **Terms & Conditions Section:** Displays a custom terms & conditions layout block on the public event details screen when configured by the organizer, rendered safely with rich-text HTML typography (formatting paragraphs, bulleted lists, bold text, and links).
 - **Real-Time Coupon Application:** Supports applying coupon codes directly at checkout, applying fixed/percentage discount deductions instantly to subtotal, recalculating tax on the discounted base, and removing coupons to restore default pricing. Enforces user-level usage limits dynamically per event or globally across events.
 
 ### 2. Onboarding & Workspace Access
 - **Separated Registration:** Distinct registration flows for Attendees (`/register`) and Organizers (`/register/organizer`) to secure default privileges.
-- **Signup Terms Enforcement:** Users must accept the global platform terms and conditions via a checkbox to register. Clicking the terms link opens a public terms reading page (`/terms`) in a separate browser tab.
+- **Signup Terms Enforcement:** Users must accept the global platform terms and conditions via a checkbox to register. Clicking the terms link opens a public terms reading page (`/terms`) in a separate browser tab, formatted with rich-text HTML rendering.
 - **Organizer Email Verification:** Organizers receive a 6-digit verification code via the configured mail dispatcher. Unverified organizers cannot create events, and accounts are automatically deleted after 24 hours of non-verification.
 - **Compulsory Address Registry:** Organizers must register their address location (entity type, street address, state, zip code, country, and contact phone number). Event creation is blocked if this information is incomplete.
 - **Visual Validation Layouts:** Displays warning banner blocks inside unverified or incomplete profiles.
@@ -50,17 +50,17 @@ The application features a granular role-based access control system supporting 
 - Global overview statistics dashboard capturing system-wide platform revenues, registered users, active listings, and ticket sales.
 - Diagnostic logs and quick action widgets navigating to control modules.
 - User management panel filtering profiles and executing role privileges (CUSTOMER, ORGANIZER, ADMIN).
-- **Enhanced Event Moderation Table:** Features advanced filtering controls by host organizer and start date, text search, multi-field sorting (Date, Name, ID), customizable page sizes (20, 50, 100, 200), and CSV data exports.
+- **Streamlined Event Moderation Panel:** Features text search across Event Name, Venue, and Host Organizer, start date filtering, multi-field sorting (Date, Name, ID), customizable page sizes (20, 50, 100, 200), balanced equal-width filter grid layout, and CSV data exports.
 - Website settings control panel allowing admins to dynamically change general branding configurations, SMTP mailers, signup terms, security verification switches, and **Maintenance Mode settings** (toggling site status, customizing downtime text messages, and configuring allowed IP bypass lists).
 
 ### 6. Branding, CAPTCHA Security, & Maintenance Mode
 - **General Branding:** Dynamically updates Website Title (branding name), Website Meta Title (SEO browser tab name), Hero Headline, and Website Logo.
-- **Is Demo Mode Toggle:** Added options `Yes` (1) and `No` (0) in general branding configurations. If enabled, a persistent warning alert notice bar is rendered at the absolute top of the viewport across the storefront and private user workspace hubs to alert users that no real transactions/orders will be processed or fulfilled.
+- **Is Demo Mode Toggle:** Options `Yes` (1) and `No` (0) in general branding configurations.
 - **Dynamic favicon:** Automatically updates browser tab favicon to match the uploaded website logo.
-- **Signup Terms Management:** Dynamic subsettings view allowing admins to enable, disable, and modify the global Terms & Conditions content for registration.
-- **Dynamic SMTP Mailer:** Features a central mail dispatcher utilizing **Nodemailer** to route all platform notifications (bookings, OTPs, verifications) dynamically via any custom SMTP server (such as Mailtrap, Gmail, SES, etc.) configured in settings, falling back to the Resend API if host is default `"localhost"`.
-- **Multi-Type reCAPTCHA Security:** Enables and disables secure CAPTCHA validation challenges on **Register Page** and **Forgot Password Page** supporting three distinct versions (reCAPTCHA v3 Score-Based, reCAPTCHA v2 Checkbox, reCAPTCHA v2 Invisible Badge). Performs score validation (`score >= 0.5`) for v3 and operates in Mock mode when no site keys are registered.
-- **System Maintenance Mode:** Supports toggling site access offline. Blocked traffic is internally rewritten to a `/maintenance` page displaying customized administrator messages with a proper `503 Service Unavailable` status to protect SEO. Automatically allows bypasses for users with the `ADMIN` role or clients connecting from configured allowed IP addresses.
+- **Signup Terms Management:** Dynamic subsettings view allowing admins to enable, disable, and modify the global Terms & Conditions content for registration, rendered safely via `dangerouslySetInnerHTML`.
+- **Dynamic SMTP Mailer:** Features a central mail dispatcher utilizing **Nodemailer** to route all platform notifications dynamically via any custom SMTP server configured in settings.
+- **Multi-Type reCAPTCHA Security:** Enables and disables secure CAPTCHA validation challenges on **Register Page** and **Forgot Password Page** supporting three distinct versions.
+- **High-Performance Maintenance Mode:** Supports toggling site access offline. Requests are intercepted via `src/proxy.ts` with direct database setting evaluations (zero HTTP fetch latency). Blocked traffic is rewritten to a `/maintenance` page with `503 Service Unavailable` API responses. Automatically allows bypasses for `ADMIN` role access, admin sign-in routes (`/login`), and clients connecting from normalized allowed IP addresses (`127.0.0.1`, `::1`). Enforces `Cache-Control: no-store` headers across settings endpoints for immediate cache invalidation.
 
 
 ### 7. Multi-Currency Management & Localization
