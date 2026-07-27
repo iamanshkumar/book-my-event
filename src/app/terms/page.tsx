@@ -94,9 +94,10 @@ export default function PublicTermsPage() {
             </div>
           </CardHeader>
           <CardContent className="pt-6 pb-6 px-4">
-            <div className="text-sm text-foreground/80 leading-relaxed font-light whitespace-pre-wrap max-h-[70vh] overflow-y-auto pr-1">
-              {signupTermsContent}
-            </div>
+            <div 
+              className="text-sm text-foreground/80 leading-relaxed font-light max-h-[70vh] overflow-y-auto pr-1 space-y-3 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-semibold [&_a]:text-primary [&_a]:underline"
+              dangerouslySetInnerHTML={{ __html: signupTermsContent }}
+            />
           </CardContent>
         </Card>
       </main>

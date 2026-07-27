@@ -637,9 +637,10 @@ export default function EventDetailsPage({
                 <h3 className="text-lg font-bold tracking-tight border-b border-border/40 pb-2.5">
                   Terms & Conditions
                 </h3>
-                <p className="text-xs text-foreground/80 leading-relaxed font-light whitespace-pre-wrap font-mono bg-foreground/[0.015] border border-border/30 rounded-lg p-4">
-                  {event.terms}
-                </p>
+                <div 
+                  className="text-xs text-foreground/80 leading-relaxed font-light bg-foreground/[0.015] border border-border/30 rounded-lg p-4 space-y-2 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-semibold [&_a]:text-primary [&_a]:underline"
+                  dangerouslySetInnerHTML={{ __html: event.terms }}
+                />
               </div>
             )}
 
