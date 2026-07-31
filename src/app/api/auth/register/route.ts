@@ -64,7 +64,8 @@ export async function POST(request : Request){
         const user = await AuthService.registerUser(name , email , password , role ||"CUSTOMER");
 
         if (role === "ORGANIZER" && (user as any).verificationToken) {
-          const verificationUrl = `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/verify-email?code=${(user as any).verificationToken}`;
+          const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || process.env.APP_URL || "http://localhost:3000";
+          const verificationUrl = `${baseUrl}/verify-email?code=${(user as any).verificationToken}`;
 
           try {
             await sendEmail({
