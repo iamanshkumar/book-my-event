@@ -38,16 +38,16 @@ export default function OrganizerAddressPage() {
         const res = await fetch("/api/organizer/settings/address");
         const data = await res.json();
 
-        if (res.ok && data.address) {
+        if (res.ok) {
           const addr = data.address;
-          setType(addr.type || "Individual");
-          setCompanyName(addr.companyName || "");
-          setStreet1(addr.street1 || "");
-          setStreet2(addr.street2 || "");
-          setState(addr.state || "");
-          setZipCode(addr.zipCode || "");
-          setCountry(addr.country || "");
-          setPhoneNumber(addr.phoneNumber || "");
+          setType(addr?.type || "Individual");
+          setCompanyName(addr?.companyName || data.userName || "");
+          setStreet1(addr?.street1 || "");
+          setStreet2(addr?.street2 || "");
+          setState(addr?.state || "");
+          setZipCode(addr?.zipCode || "");
+          setCountry(addr?.country || "");
+          setPhoneNumber(addr?.phoneNumber || "");
         }
       } catch (err: any) {
         toast.error("Failed to load address profile details.");
