@@ -36,15 +36,29 @@ interface Event {
   duration: string;
   status: string;
   currency: string;
+  category?: string;
   organizer: {
     name: string;
   };
   ticketTiers: TicketTier[];
 }
 
+const CATEGORIES = [
+  { value: "TECH", label: "Tech" },
+  { value: "MUSIC", label: "Music" },
+  { value: "SPORTS", label: "Sports" },
+  { value: "COMEDY", label: "Comedy" },
+  { value: "MOVIES", label: "Movies" },
+  { value: "ARTS_THEATER", label: "Arts & Theater" },
+  { value: "BUSINESS", label: "Business" },
+  { value: "FOOD_DRINK", label: "Food & Drink" },
+  { value: "OTHER", label: "Other" },
+];
+
 export default function EventModerationPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [updatingCategoryId, setUpdatingCategoryId] = useState<number | null>(null);
 
   // Search, Filters, Sorting, and Pagination States
   const [searchQuery, setSearchQuery] = useState("");
@@ -57,7 +71,7 @@ export default function EventModerationPage() {
   useEffect(() => {
     async function loadEvents() {
       try {
-        const res = await fetch("/api/events/list");
+        const res = await fetch("/api/admin/events");
         const data = await res.json();
         
         if (!res.ok) {
@@ -109,6 +123,35 @@ export default function EventModerationPage() {
       toast.error("Failed to delete event", {
         description: err.message
       });
+    }
+  };
+
+  // Category change moderation action
+  const handleCategoryChange = async (eventId: number, newCategory: string) => {
+    setUpdatingCategoryId(eventId);
+    try {
+      const res = await fetch(`/api/admin/events/${eventId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: newCategory })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to update category.");
+      }
+
+      setEvents((prev) =>
+        prev.map((e) => (e.id === eventId ? { ...e, category: newCategory } : e))
+      );
+      const catObj = CATEGORIES.find((c) => c.value === newCategory);
+      toast.success(`Category updated to "${catObj?.label || newCategory}"`);
+    } catch (err: any) {
+      toast.error("Failed to update category", {
+        description: err.message
+      });
+    } finally {
+      setUpdatingCategoryId(null);
     }
   };
 
@@ -185,6 +228,7 @@ export default function EventModerationPage() {
     const headers = [
       "Event ID",
       "Event Name",
+      "Category",
       "Date/Time",
       "Duration",
       "Venue Location",
@@ -194,9 +238,11 @@ export default function EventModerationPage() {
     ];
 
     const rows = sortedEvents.map((e) => {
+      const catLabel = CATEGORIES.find(c => c.value === e.category)?.label || e.category || "Other";
       return [
         e.id,
         `"${e.eventName.replace(/"/g, '""')}"`,
+        `"${catLabel.replace(/"/g, '""')}"`,
         new Date(e.dateTime).toLocaleDateString(),
         e.duration,
         `"${e.location.replace(/"/g, '""')}"`,
@@ -318,6 +364,7 @@ export default function EventModerationPage() {
                 <tr className="bg-foreground/[0.01] border-b border-border/40 text-[10px] uppercase font-bold tracking-wider text-foreground/50 select-none">
                   <th className="py-3.5 px-5">Event ID</th>
                   <th className="py-3.5 px-4">Event details</th>
+                  <th className="py-3.5 px-4">Category</th>
                   <th className="py-3.5 px-4">Venue location</th>
                   <th className="py-3.5 px-4">Organizer / Host</th>
                   <th className="py-3.5 px-4">Pricing Range</th>
@@ -349,6 +396,26 @@ export default function EventModerationPage() {
                           <Calendar className="h-3.5 w-3.5 text-foreground/35" />
                           <span>{new Date(e.dateTime).toLocaleDateString()} ({e.duration})</span>
                         </p>
+                      </td>
+
+                      {/* Category Selector */}
+                      <td className="py-4 px-4">
+                        <Select 
+                          value={e.category || "OTHER"} 
+                          onValueChange={(val) => handleCategoryChange(e.id, val)}
+                          disabled={updatingCategoryId === e.id}
+                        >
+                          <SelectTrigger className="h-7 text-[11px] bg-transparent border-border text-foreground font-medium min-w-[120px]">
+                            <SelectValue placeholder="Category" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-card border-border text-xs">
+                            {CATEGORIES.map((c) => (
+                              <SelectItem key={c.value} value={c.value}>
+                                {c.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </td>
 
                       {/* Venue location */}
@@ -412,7 +479,26 @@ export default function EventModerationPage() {
                         <MapPin className="h-3.5 w-3.5 text-foreground/35 shrink-0" />
                         <span className="line-clamp-1">{e.location}</span>
                       </div>
-                      <div className="text-[11px] text-foreground/60">
+                      <div className="text-[11px] text-foreground/60 flex items-center gap-2 pt-1">
+                        <span className="text-foreground/50">Category:</span>
+                        <Select 
+                          value={e.category || "OTHER"} 
+                          onValueChange={(val) => handleCategoryChange(e.id, val)}
+                          disabled={updatingCategoryId === e.id}
+                        >
+                          <SelectTrigger className="h-7 text-[11px] bg-transparent border-border text-foreground font-medium w-[140px]">
+                            <SelectValue placeholder="Category" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-card border-border text-xs">
+                            {CATEGORIES.map((c) => (
+                              <SelectItem key={c.value} value={c.value}>
+                                {c.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="text-[11px] text-foreground/60 pt-0.5">
                         Host: <span className="font-medium text-foreground">{e.organizer?.name || "System Host"}</span>
                       </div>
                     </div>
