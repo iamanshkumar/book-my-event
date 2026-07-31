@@ -15,11 +15,17 @@ export async function GET() {
         }
 
         const organizerId = parseInt(organizerIdStr, 10);
-        const address = await prisma.organizerAddress.findUnique({
-            where: { userId: organizerId }
-        });
+        const [address, user] = await Promise.all([
+            prisma.organizerAddress.findUnique({
+                where: { userId: organizerId }
+            }),
+            prisma.user.findUnique({
+                where: { id: organizerId },
+                select: { name: true }
+            })
+        ]);
 
-        return NextResponse.json({ address }, { status: 200 });
+        return NextResponse.json({ address, userName: user?.name || "" }, { status: 200 });
 
     } catch (err: any) {
         return NextResponse.json({ error: err.message || "Failed to retrieve address details." }, { status: 500 });
