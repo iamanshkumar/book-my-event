@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { Globe, Mail, ShieldCheck, FileText, Wrench } from "lucide-react";
+import { Globe, Mail, ShieldCheck, FileText, Wrench, Layers } from "lucide-react";
 
 export default function AdminSettingsPage() {
   const router = useRouter();
@@ -13,7 +13,7 @@ export default function AdminSettingsPage() {
       <div>
         <h2 className="text-xl font-bold tracking-tight">Website Settings</h2>
         <p className="text-xs text-foreground/60">
-          Configure general branding, mail systems, and spam protection.
+          Configure general branding, mail systems, event categories, and spam protection.
         </p>
       </div>
 
@@ -29,6 +29,21 @@ export default function AdminSettingsPage() {
             <h3 className="font-bold text-sm">General Settings</h3>
             <p className="text-[11px] text-foreground/50 mt-1">
               Website title, dynamic brand logo, and hero section headings.
+            </p>
+          </div>
+        </Card>
+
+        <Card
+          className="border border-border bg-card shadow-none hover:border-primary/40 cursor-pointer transition-all p-5 flex flex-col gap-3"
+          onClick={() => router.push("/admin/categories")}
+        >
+          <div className="bg-primary/10 text-primary p-3 w-fit rounded-lg border border-primary/20">
+            <Layers className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="font-bold text-sm">Category Management</h3>
+            <p className="text-[11px] text-foreground/50 mt-1">
+              Create, edit, toggle, and manage event categories with custom banners, thumbnails, and SEO tags.
             </p>
           </div>
         </Card>
@@ -96,3 +111,4 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+

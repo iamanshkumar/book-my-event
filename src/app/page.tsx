@@ -23,6 +23,7 @@ import {
   Paintbrush,
   Utensils,
   Compass,
+  Layers,
   LogOut
 } from "lucide-react";
 import { toast } from "sonner";
@@ -65,17 +66,18 @@ interface Event {
   minimumAge : number | null;
 }
 
-const categoriesList = [
-  { id: "ALL", label: "All Events", icon: Compass },
-  { id: "TECH", label: "Tech Events", icon: Laptop },
-  { id: "MUSIC", label: "Music & Concerts", icon: MusicIcon },
-  { id: "SPORTS", label: "Sports & Fitness", icon: Trophy },
-  { id: "MOVIES", label: "Movies & Cinema", icon: Film },
-  { id: "COMEDY", label: "Comedy Shows", icon: Smile },
-  { id: "BUSINESS", label: "Business & Networking", icon: Briefcase },
-  { id: "ARTS_THEATER", label: "Arts & Theater", icon: Paintbrush },
-  { id: "FOOD_DRINK", label: "Food & Drink", icon: Utensils }
-];
+const getCategoryIcon = (nameOrSlug: string) => {
+  const key = nameOrSlug.toLowerCase();
+  if (key.includes("tech") || key.includes("dev")) return Laptop;
+  if (key.includes("music") || key.includes("concert")) return MusicIcon;
+  if (key.includes("sport") || key.includes("fitness")) return Trophy;
+  if (key.includes("movie") || key.includes("cinema") || key.includes("film")) return Film;
+  if (key.includes("comedy")) return Smile;
+  if (key.includes("business") || key.includes("network")) return Briefcase;
+  if (key.includes("art") || key.includes("theater")) return Paintbrush;
+  if (key.includes("food") || key.includes("drink")) return Utensils;
+  return Layers;
+};
 
 export default function Home() {
   const router = useRouter();
@@ -90,6 +92,7 @@ export default function Home() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
+  const [categoriesList, setCategoriesList] = useState<{ id: string; label: string }[]>([]);
   const [searchCountry, setSearchCountry] = useState("ALL");
   const [searchPincode, setSearchPincode] = useState("");
   const [sortBy, setSortBy] = useState("soonest");
@@ -173,6 +176,21 @@ export default function Home() {
   // Initial Load
   useEffect(() => {
     handleSearch();
+
+    async function loadCategories() {
+      try {
+        const res = await fetch("/api/categories");
+        const data = await res.json();
+        if (res.ok && data.categories) {
+          setCategoriesList([
+            { id: "ALL", label: "All Events" },
+            ...data.categories.map((c: any) => ({ id: c.name, label: c.name }))
+          ]);
+        }
+      } catch (err) {}
+    }
+
+    loadCategories();
   }, []);
 
   // Sort events locally
@@ -451,7 +469,7 @@ export default function Home() {
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {categoriesList.map((cat) => {
-            const IconComp = cat.icon;
+            const IconComp = cat.id === "ALL" ? Compass : getCategoryIcon(cat.id);
             const isSelected = selectedCategory === cat.id;
             return (
               <button

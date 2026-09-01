@@ -1,4 +1,4 @@
-import { EventCategory, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
@@ -24,7 +24,7 @@ interface CreateEventInput{
     banner? : string;
     thumbnail? : string;
     trailerUrls? : string[];
-    category? : EventCategory;
+    category? : string;
     currency? : string;
     ticketTiers : TicketTierInput[];
     minimumAge : number | null;

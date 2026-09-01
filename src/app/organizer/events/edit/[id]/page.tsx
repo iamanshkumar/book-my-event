@@ -58,7 +58,8 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
   const [thumbnail, setThumbnail] = useState("");
   const [trailerUrls, setTrailerUrls] = useState<string[]>([]);
   const [newTrailerUrl, setNewTrailerUrl] = useState("");
-  const [category, setCategory] = useState("OTHER");
+  const [category, setCategory] = useState("Tech Events");
+  const [dbCategories, setDbCategories] = useState<{ id: number; name: string; slug: string }[]>([]);
   const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const [currency, setCurrency] = useState("INR");
@@ -139,7 +140,7 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
         setBanner(ev.banner || "");
         setThumbnail(ev.thumbnail || "");
         setTrailerUrls((ev.trailerUrls as string[]) || []);
-        setCategory(ev.category || "OTHER");
+        setCategory(ev.category || "Tech Events");
         setCountry(ev.country || "IND");
         setPincode(ev.pincode || "");
         setCurrency(ev.currency || "INR");
@@ -180,6 +181,16 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
       }
     }
     fetchEventDetails();
+    async function getCategories() {
+      try {
+        const res = await fetch("/api/categories");
+        const data = await res.json();
+        if (res.ok && data.categories) {
+          setDbCategories(data.categories);
+        }
+      } catch (err) {}
+    }
+    getCategories();
   }, [id]);
 
   useEffect(() => {
@@ -489,15 +500,18 @@ export default function EditEventPage({ params }: { params: Promise<{ id: string
                     <SelectValue placeholder="Select event category" />
                   </SelectTrigger>
                   <SelectContent className="border-border bg-card text-card-foreground">
-                    <SelectItem value="TECH">Tech Events</SelectItem>
-                    <SelectItem value="MUSIC">Music & Concerts</SelectItem>
-                    <SelectItem value="SPORTS">Sports & Fitness</SelectItem>
-                    <SelectItem value="COMEDY">Comedy Shows</SelectItem>
-                    <SelectItem value="MOVIES">Movies & Cinema</SelectItem>
-                    <SelectItem value="ARTS_THEATER">Arts & Theater</SelectItem>
-                    <SelectItem value="BUSINESS">Business & Networking</SelectItem>
-                    <SelectItem value="FOOD_DRINK">Food & Drink</SelectItem>
-                    <SelectItem value="OTHER">Other / Miscellaneous</SelectItem>
+                    {dbCategories.map((c) => (
+                      <SelectItem key={c.id} value={c.name}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                    {dbCategories.length === 0 && (
+                      <SelectItem value="Other Events">Other Events</SelectItem>
+                    )}
+                    {/* Fallback for legacy categories not yet in DB */}
+                    {category && !dbCategories.some(c => c.name === category) && (
+                      <SelectItem value={category}>{category}</SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>

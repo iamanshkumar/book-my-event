@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/backend/lib/prisma";
 import { headers } from "next/headers";
-import { EventCategory, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { isOrganizer, isAdmin } from "@/backend/lib/role";
 
 export const dynamic = 'force-dynamic';
@@ -172,7 +172,7 @@ export async function POST(req: NextRequest) {
         pincode: string;
         dateTime: Date;
         duration: string;
-        category: EventCategory;
+        category: string;
         currency: string;
         minimumAge: number | null;
         terms: string | null;
@@ -208,20 +208,8 @@ export async function POST(req: NextRequest) {
         return;
       }
 
-      const rawCategory = row[catIdx]?.toUpperCase().trim();
-      let category: EventCategory = EventCategory.OTHER;
-      if (rawCategory) {
-        if (
-          Object.values(EventCategory).includes(rawCategory as EventCategory)
-        ) {
-          category = rawCategory as EventCategory;
-        } else {
-          errors.push(
-            `Row ${lineNum}: Invalid category "${rawCategory}". Must be one of: ${Object.values(EventCategory).join(", ")}.`,
-          );
-          return;
-        }
-      }
+      const rawCategory = row[catIdx]?.trim();
+      const category: string = rawCategory || "OTHER";
 
       const tierName = row[tierNameIdx]?.trim();
       const totalSeats = parseInt(row[seatsIdx] || "", 10);

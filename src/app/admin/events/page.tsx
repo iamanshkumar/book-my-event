@@ -43,20 +43,9 @@ interface Event {
   ticketTiers: TicketTier[];
 }
 
-const CATEGORIES = [
-  { value: "TECH", label: "Tech" },
-  { value: "MUSIC", label: "Music" },
-  { value: "SPORTS", label: "Sports" },
-  { value: "COMEDY", label: "Comedy" },
-  { value: "MOVIES", label: "Movies" },
-  { value: "ARTS_THEATER", label: "Arts & Theater" },
-  { value: "BUSINESS", label: "Business" },
-  { value: "FOOD_DRINK", label: "Food & Drink" },
-  { value: "OTHER", label: "Other" },
-];
-
 export default function EventModerationPage() {
   const [events, setEvents] = useState<Event[]>([]);
+  const [categories, setCategories] = useState<{ id: number; name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingCategoryId, setUpdatingCategoryId] = useState<number | null>(null);
 
@@ -86,7 +75,19 @@ export default function EventModerationPage() {
         setLoading(false);
       }
     }
+
+    async function loadCategories() {
+      try {
+        const res = await fetch("/api/categories");
+        const data = await res.json();
+        if (res.ok && data.categories) {
+          setCategories(data.categories);
+        }
+      } catch (err) {}
+    }
+
     loadEvents();
+    loadCategories();
   }, []);
 
   // Reset page when filters change
@@ -144,8 +145,7 @@ export default function EventModerationPage() {
       setEvents((prev) =>
         prev.map((e) => (e.id === eventId ? { ...e, category: newCategory } : e))
       );
-      const catObj = CATEGORIES.find((c) => c.value === newCategory);
-      toast.success(`Category updated to "${catObj?.label || newCategory}"`);
+      toast.success(`Category updated to "${newCategory}"`);
     } catch (err: any) {
       toast.error("Failed to update category", {
         description: err.message
@@ -238,7 +238,7 @@ export default function EventModerationPage() {
     ];
 
     const rows = sortedEvents.map((e) => {
-      const catLabel = CATEGORIES.find(c => c.value === e.category)?.label || e.category || "Other";
+      const catLabel = categories.find(c => c.name === e.category || c.slug === e.category)?.name || e.category || "Other";
       return [
         e.id,
         `"${e.eventName.replace(/"/g, '""')}"`,
@@ -409,11 +409,14 @@ export default function EventModerationPage() {
                             <SelectValue placeholder="Category" />
                           </SelectTrigger>
                           <SelectContent className="bg-card border-border text-xs">
-                            {CATEGORIES.map((c) => (
-                              <SelectItem key={c.value} value={c.value}>
-                                {c.label}
+                            {categories.map((c) => (
+                              <SelectItem key={c.id} value={c.name}>
+                                {c.name}
                               </SelectItem>
                             ))}
+                            {e.category && !categories.some(c => c.name === e.category) && (
+                              <SelectItem value={e.category}>{e.category}</SelectItem>
+                            )}
                           </SelectContent>
                         </Select>
                       </td>
@@ -490,11 +493,14 @@ export default function EventModerationPage() {
                             <SelectValue placeholder="Category" />
                           </SelectTrigger>
                           <SelectContent className="bg-card border-border text-xs">
-                            {CATEGORIES.map((c) => (
-                              <SelectItem key={c.value} value={c.value}>
-                                {c.label}
+                            {categories.map((c) => (
+                              <SelectItem key={c.id} value={c.name}>
+                                {c.name}
                               </SelectItem>
                             ))}
+                            {e.category && !categories.some(c => c.name === e.category) && (
+                              <SelectItem value={e.category}>{e.category}</SelectItem>
+                            )}
                           </SelectContent>
                         </Select>
                       </div>

@@ -54,7 +54,7 @@ model Event {
   thumbnail   String?       @db.VarChar(500)
   banner      String?       @db.VarChar(500)
   trailerUrls Json?         @map("trailer_urls")
-  category    EventCategory @default(OTHER)
+  category    String        @default("OTHER") @db.VarChar(100)
   status      EventStatus   @default(DRAFT)
   createdAt   DateTime      @default(now()) @map("created_at")
 
@@ -76,18 +76,6 @@ enum EventStatus {
   PUBLISHED
   CANCELLED
   COMPLETED
-}
-
-enum EventCategory {
-  TECH
-  MUSIC
-  SPORTS
-  COMEDY
-  MOVIES
-  ARTS_THEATER
-  BUSINESS
-  FOOD_DRINK
-  OTHER
 }
 
 model TicketTier {
@@ -192,4 +180,20 @@ model CouponUsage {
   event     Event      @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@map("coupon_usage")
+}
+
+model Category {
+  id              Int      @id @default(autoincrement()) @map("category_id")
+  name            String   @db.VarChar(255)
+  slug            String   @unique @db.VarChar(255)
+  description     String?  @db.Text
+  banner          String?  @db.VarChar(255)
+  thumbnail       String?  @db.VarChar(255)
+  status          Int      @default(1) @db.TinyInt
+  metaTitle       String?  @map("meta_title") @db.VarChar(255)
+  metaDescription String?  @map("meta_desciption") @db.VarChar(255)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("categories")
 }

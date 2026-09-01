@@ -11,6 +11,7 @@ import {
   Calendar,
   ShieldAlert,
   Settings,
+  Layers,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -194,19 +195,36 @@ export default function AdminLayoutClient({
                 <div className="space-y-1">
                   <Button
                     variant={
-                      pathname === "/admin/settings" ? "secondary" : "ghost"
+                      pathname === "/admin/settings" || pathname.startsWith("/admin/settings/") ? "secondary" : "ghost"
                     }
                     className={`w-full justify-start gap-3 h-9.5 text-xs rounded-lg cursor-pointer border border-transparent transition-all ${
-                      pathname === "/admin/settings"
+                      pathname === "/admin/settings" || pathname.startsWith("/admin/settings/")
                         ? "bg-primary/10 text-primary border-primary/15 font-semibold"
                         : "text-foreground/60 hover:bg-foreground/[0.02] hover:text-foreground font-light"
                     }`}
                     onClick={() => router.push("/admin/settings")}
                   >
                     <Settings
-                      className={`h-4 w-4 ${pathname === "/admin/settings" ? "text-primary" : "text-foreground/40"}`}
+                      className={`h-4 w-4 ${pathname === "/admin/settings" || pathname.startsWith("/admin/settings/") ? "text-primary" : "text-foreground/40"}`}
                     />
                     Website Settings
+                  </Button>
+
+                  <Button
+                    variant={
+                      pathname === "/admin/categories" || pathname.startsWith("/admin/categories/") ? "secondary" : "ghost"
+                    }
+                    className={`w-full justify-start gap-3 h-9.5 text-xs rounded-lg cursor-pointer border border-transparent transition-all ${
+                      pathname === "/admin/categories" || pathname.startsWith("/admin/categories/")
+                        ? "bg-primary/10 text-primary border-primary/15 font-semibold"
+                        : "text-foreground/60 hover:bg-foreground/[0.02] hover:text-foreground font-light"
+                    }`}
+                    onClick={() => router.push("/admin/categories")}
+                  >
+                    <Layers
+                      className={`h-4 w-4 ${pathname === "/admin/categories" || pathname.startsWith("/admin/categories/") ? "text-primary" : "text-foreground/40"}`}
+                    />
+                    Categories
                   </Button>
                 </div>
               </div>

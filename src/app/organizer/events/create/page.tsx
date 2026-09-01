@@ -76,7 +76,8 @@ export default function CreateEventPage() {
   const [thumbnail, setThumbnail] = useState("");
   const [trailerUrls, setTrailerUrls] = useState<string[]>([]);
   const [newTrailerUrl, setNewTrailerUrl] = useState("");
-  const [category, setCategory] = useState("OTHER");
+  const [category, setCategory] = useState("Tech Events");
+  const [dbCategories, setDbCategories] = useState<{ id: number; name: string; slug: string }[]>([]);
   const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
 
@@ -412,6 +413,19 @@ export default function CreateEventPage() {
     }
 
     getCurrencies();
+
+    async function getCategories() {
+      try {
+        const res = await fetch("/api/categories");
+        const data = await res.json();
+        if (res.ok && data.categories && data.categories.length > 0) {
+          setDbCategories(data.categories);
+          setCategory(data.categories[0].name);
+        }
+      } catch (err) {}
+    }
+
+    getCategories();
   },[]);
 
   return (
@@ -591,15 +605,14 @@ export default function CreateEventPage() {
                     <SelectValue placeholder="Select Category" />
                   </SelectTrigger>
                   <SelectContent className="bg-card border-border">
-                    <SelectItem value="TECH">Technology & Devs</SelectItem>
-                    <SelectItem value="MUSIC">Concerts & Music</SelectItem>
-                    <SelectItem value="SPORTS">Sports & Fitness</SelectItem>
-                    <SelectItem value="COMEDY">Comedy Shows</SelectItem>
-                    <SelectItem value="MOVIES">Movie Screenings</SelectItem>
-                    <SelectItem value="ARTS_THEATER">Arts & Theater</SelectItem>
-                    <SelectItem value="BUSINESS">Business Seminar</SelectItem>
-                    <SelectItem value="FOOD_DRINK">Food & Drinks</SelectItem>
-                    <SelectItem value="OTHER">Other / Miscellaneous</SelectItem>
+                    {dbCategories.map((c) => (
+                      <SelectItem key={c.id} value={c.name}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                    {dbCategories.length === 0 && (
+                      <SelectItem value="Other Events">Other Events</SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
